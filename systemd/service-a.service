@@ -1,0 +1,14 @@
+[Unit]
+Description=Demo service-a
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/services/service-a
+Environment=SERVICE_NAME=service-a
+Environment=BIND=127.0.0.1:8002
+ExecStart=/usr/bin/gunicorn --bind ${BIND} app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

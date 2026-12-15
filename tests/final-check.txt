@@ -1,0 +1,41 @@
+Target: 172.24.189.4
+
+== Sensitive files must be blocked (404) ==
+PASS  [404] /.env
+PASS  [404] /.git/config
+PASS  [404] /.config.swp
+PASS  [404] /config.bak
+PASS  [404] /db.sql
+PASS  [404] /backup.zip
+PASS  [404] /index.html~
+PASS  [404] /settings.old
+PASS  [404] /nothing.bak
+PASS  [404] /service-a/.env
+PASS  [404] /service-a/.git/config
+PASS  [404] /service-a/db.sql
+PASS  [404] /%2eenv
+PASS  [404] /x/../.env
+PASS  [404] /service-a/x/../.env
+
+== Normal pages must still work (200) ==
+PASS  [200] /
+PASS  [200] /service-a/health
+PASS  [200] /service-b/health
+PASS  [200] /service-c/health
+PASS  [200] /.well-known/test.txt
+
+== HTTP must redirect to HTTPS (301) ==
+PASS  [301] http://172.24.189.4/
+
+== Backend ports must be closed (000 = no connection) ==
+PASS  [000] port 8002
+PASS  [000] port 8003
+PASS  [000] port 8004
+
+== Server header must be hidden ==
+PASS  No Server header
+
+== Rate limiting must kick in (some 429) ==
+PASS  18 of 50 fast requests got 429
+
+Result: 26 passed, 0 failed

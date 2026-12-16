@@ -1,41 +1,99 @@
-Target: 172.24.189.4
+Target: 172.24.189.4 (as portal.example.com)
 
-== Sensitive files must be blocked (404) ==
-PASS  [404] /.env
-PASS  [404] /.git/config
-PASS  [404] /.config.swp
-PASS  [404] /config.bak
-PASS  [404] /db.sql
-PASS  [404] /backup.zip
-PASS  [404] /index.html~
-PASS  [404] /settings.old
-PASS  [404] /nothing.bak
-PASS  [404] /service-a/.env
-PASS  [404] /service-a/.git/config
-PASS  [404] /service-a/db.sql
-PASS  [404] /%2eenv
-PASS  [404] /x/../.env
-PASS  [404] /service-a/x/../.env
+== Sensitive files on the frontend must be 404 ==
+PASS  [404] https://portal.example.com/.env
+PASS  [404] https://portal.example.com/.git/config
+PASS  [404] https://portal.example.com/.htaccess
+PASS  [404] https://portal.example.com/.DS_Store
+PASS  [404] https://portal.example.com/.config.swp
+PASS  [404] https://portal.example.com/config.bak
+PASS  [404] https://portal.example.com/db.sql
+PASS  [404] https://portal.example.com/backup.zip
+PASS  [404] https://portal.example.com/index.html~
+PASS  [404] https://portal.example.com/settings.old
+PASS  [404] https://portal.example.com/nothing.bak
+PASS  [404] https://portal.example.com/app.log
+PASS  [404] https://portal.example.com/php.ini
+PASS  [404] https://portal.example.com/production.env
 
-== Normal pages must still work (200) ==
-PASS  [200] /
-PASS  [200] /service-a/health
-PASS  [200] /service-b/health
-PASS  [200] /service-c/health
-PASS  [200] /.well-known/test.txt
+== Sensitive files behind the service paths must be 404 ==
+PASS  [404] https://portal.example.com/service-a/.env
+PASS  [404] https://portal.example.com/service-a/.git/config
+PASS  [404] https://portal.example.com/service-a/db.sql
+PASS  [404] https://portal.example.com/service-a/config.bak
+PASS  [404] https://portal.example.com/service-b/.env
+PASS  [404] https://portal.example.com/service-c/.env
 
-== HTTP must redirect to HTTPS (301) ==
-PASS  [301] http://172.24.189.4/
+== Encoding and path tricks must not bypass the block ==
+PASS  [404] https://portal.example.com/%2eenv
+PASS  [404] https://portal.example.com/%2Eenv
+PASS  [404] https://portal.example.com/.ENV
+PASS  [404] https://portal.example.com/DB.SQL
+PASS  [404] https://portal.example.com//.env
+PASS  [404] https://portal.example.com/.env?x=1
+PASS  [404] https://portal.example.com/x/../.env
+PASS  [404] https://portal.example.com/x/%2e%2e/.env
+PASS  [404] https://portal.example.com/service-a/x/../.env
+PASS  [404] https://portal.example.com/service-a/%2eenv
+PASS  [404] https://portal.example.com/service-a/..%2f.env
+PASS  [404] https://portal.example.com/.well-known/../.env
+PASS  [404] https://portal.example.com/.well-known/.env
+PASS  [404] https://portal.example.com/index.html%7e
 
-== Backend ports must be closed (000 = no connection) ==
-PASS  [000] port 8002
-PASS  [000] port 8003
-PASS  [000] port 8004
+== Plain HTTP blocks too (no redirect first) ==
+PASS  [404] http://portal.example.com/.env
+PASS  [404] http://portal.example.com/.git/config
+PASS  [404] http://portal.example.com/service-a/.env
+PASS  [404] http://portal.example.com/db.sql
 
-== Server header must be hidden ==
-PASS  No Server header
+== Assignment commands, using the raw IP as Host ==
+PASS  [404] http://172.24.189.4/.env
+PASS  [404] http://172.24.189.4/service-a/.env
+PASS  [200] https://172.24.189.4/
 
-== Rate limiting must kick in (some 429) ==
-PASS  18 of 50 fast requests got 429
+== Normal traffic must keep working ==
+PASS  [200] https://portal.example.com/
+PASS  [200] https://portal.example.com/service-a/
+PASS  [200] https://portal.example.com/service-a/health
+PASS  [200] https://portal.example.com/service-b/health
+PASS  [200] https://portal.example.com/service-c/health
+PASS  [200] https://portal.example.com/.well-known/test.txt
+PASS  [200] https://portal.example.com/some/client/route
+PASS  [301] https://portal.example.com/service-a
+PASS  [301] http://portal.example.com/
+PASS  HTTP redirects to https://portal.example.com/
 
-Result: 26 passed, 0 failed
+== Unknown host names are dropped (444) ==
+PASS  connection closed without reply: HTTP,  Host: evil.example
+PASS  connection closed without reply: HTTPS, SNI+Host: evil.example
+
+== Backend ports must not be reachable from the network ==
+PASS  port 8002: connection refused
+PASS  port 8003: connection refused
+PASS  port 8004: connection refused
+
+== No version or server software disclosed ==
+PASS  Server header absent
+PASS  no 'nginx/<version>' in headers or error pages
+
+== Security headers on HTTPS ==
+PASS  Strict-Transport-Security header present
+PASS  X-Frame-Options header present
+PASS  X-Content-Type-Options header present
+PASS  Referrer-Policy header present
+PASS  Content-Security-Policy header present
+
+== Blocked files look exactly like missing files ==
+PASS  same body for a blocked file and a missing file
+
+== Request size limit ==
+PASS  [413] 2 MB request body rejected
+
+== Checks that need root ==
+PASS  blocked request written to /var/log/nginx/blocked.log
+PASS  [502] backend down shows the custom 50x page
+
+== Rate limiting on the APIs ==
+PASS  17 of 50 rapid requests got 429
+
+Result: 68 passed, 0 failed, 0 skipped

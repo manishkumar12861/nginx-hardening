@@ -1,237 +1,161 @@
+# Captured 2026-12-16 12:15 UTC against 172.24.189.4
 
-$ curl -I http://172.24.189.4/
-HTTP/1.1 200 OK
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:14 GMT
-Content-Type: text/html
-Content-Length: 22
-Last-Modified: Tue, 15 Dec 2026 13:08:11 GMT
-Connection: keep-alive
-ETag: "6b213bbb-16"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-Accept-Ranges: bytes
-
-
-
-$ curl -i http://172.24.189.4/.env
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:17 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i http://172.24.189.4/.git/config
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:21 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i http://172.24.189.4/db.sql
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:23 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i http://172.24.189.4/config.bak
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:30 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i http://172.24.189.4/nothing.bak
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:33 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i http://172.24.189.4/service-a/.env
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:36 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i http://172.24.189.4/%2eenv
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:39 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i --path-as-is http://172.24.189.4/x/../.env
-HTTP/1.1 404 Not Found
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:42 GMT
-Content-Type: text/html
-Content-Length: 19
-Connection: keep-alive
-ETag: "6b213bc1-13"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<h1>Not found</h1>
-
-
-$ curl -i http://172.24.189.4/service-a
+$ curl -sI http://172.24.189.4/
 HTTP/1.1 301 Moved Permanently
-Server: nginx
-Date: Tue, 15 Dec 2026 13:32:47 GMT
+Date: Wed, 16 Dec 2026 12:15:02 GMT
 Content-Type: text/html
 Content-Length: 162
-Location: http://172.24.189.4/service-a/
 Connection: keep-alive
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-<html>
-<head><title>301 Moved Permanently</title></head>
-<body>
-<center><h1>301 Moved Permanently</h1></center>
-<hr><center>nginx</center>
-</body>
-</html>
+Location: https://172.24.189.4/
 
 
-$ curl -m 5 http://172.24.189.4:8002/health
-curl: (7) Failed to connect to 172.24.189.4 port 8002 after 1 ms: Couldn't connect to server
+
+$ curl -si http://172.24.189.4/.env
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:02 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+
+<h1>Not found</h1>
 
 
-$ curl -i http://172.24.189.4/
+$ curl -sI http://172.24.189.4/.git/config
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:02 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+
+
+
+$ curl -si http://172.24.189.4/db.sql
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:02 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+
+<h1>Not found</h1>
+
+
+$ curl -sI http://172.24.189.4/nothing.bak
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:05 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+
+
+
+$ curl -si http://172.24.189.4/service-a/.env
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:05 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+
+<h1>Not found</h1>
+
+
+$ curl -si http://172.24.189.4/%2eenv
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:05 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+
+<h1>Not found</h1>
+
+
+$ curl -si --path-as-is http://172.24.189.4/x/../.env
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:05 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+
+<h1>Not found</h1>
+
+
+$ curl -sI http://172.24.189.4/does-not-exist
+HTTP/1.1 301 Moved Permanently
+Date: Wed, 16 Dec 2026 12:15:05 GMT
+Content-Type: text/html
+Content-Length: 162
+Connection: keep-alive
+Location: https://172.24.189.4/does-not-exist
+
+
+
+$ curl -sS -m 5 -I http://172.24.189.4:8002/
+curl: (7) Failed to connect to 172.24.189.4 port 8002 after 0 ms: Couldn't connect to server
+
+
+$ curl -skI https://172.24.189.4/
 HTTP/1.1 200 OK
-Server: nginx
-Date: Tue, 15 Dec 2026 13:33:54 GMT
+Date: Wed, 16 Dec 2026 12:15:05 GMT
 Content-Type: text/html
 Content-Length: 22
-Last-Modified: Tue, 15 Dec 2026 13:08:11 GMT
+Last-Modified: Wed, 16 Dec 2026 12:14:54 GMT
 Connection: keep-alive
-ETag: "6b213bbb-16"
+ETag: "6b2280be-16"
+Strict-Transport-Security: max-age=31536000
 X-Frame-Options: DENY
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 Accept-Ranges: bytes
 
-<h1>App Frontend</h1>
 
 
-$ curl -i http://172.24.189.4/service-a/health
+$ curl -ski https://172.24.189.4/.env
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:05 GMT
+Content-Type: text/html
+Content-Length: 19
+Connection: keep-alive
+ETag: "6b2280be-13"
+Strict-Transport-Security: max-age=31536000
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<h1>Not found</h1>
+
+
+$ curl -ski https://172.24.189.4/service-a/health
 HTTP/1.1 200 OK
-Server: nginx
-Date: Tue, 15 Dec 2026 13:43:31 GMT
+Date: Wed, 16 Dec 2026 12:15:05 GMT
 Content-Type: application/json
 Content-Length: 38
 Connection: keep-alive
+Strict-Transport-Security: max-age=31536000
 X-Frame-Options: DENY
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
 {"service":"service-a","status":"ok"}
 
 
-$ curl -i http://172.24.189.4/service-b/health
-HTTP/1.1 200 OK
-Server: nginx
-Date: Tue, 15 Dec 2026 13:43:36 GMT
-Content-Type: application/json
-Content-Length: 38
+# From another machine (the Windows host, outside the WSL2 VM):
+
+$ curl.exe -sS -m 5 -i http://172.24.189.4:8002/health
+curl: (28) Connection timed out after 5002 milliseconds
+
+$ curl.exe -sk -m 5 -I http://172.24.189.4/.env
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 12:15:17 GMT
+Content-Type: text/html
+Content-Length: 19
 Connection: keep-alive
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-{"service":"service-b","status":"ok"}
-
-
-$ curl -i http://172.24.189.4/service-c/health
-HTTP/1.1 200 OK
-Server: nginx
-Date: Tue, 15 Dec 2026 13:43:38 GMT
-Content-Type: application/json
-Content-Length: 38
-Connection: keep-alive
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-
-{"service":"service-c","status":"ok"}
-
-
-$ curl -i http://172.24.189.4/.well-known/test.txt
-HTTP/1.1 200 OK
-Server: nginx
-Date: Tue, 15 Dec 2026 13:43:41 GMT
-Content-Type: text/plain
-Content-Length: 3
-Last-Modified: Tue, 15 Dec 2026 13:20:40 GMT
-Connection: keep-alive
-ETag: "6b213ea8-3"
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-Accept-Ranges: bytes
-
-ok
-
+ETag: "6b2280be-13"

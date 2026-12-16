@@ -1,0 +1,8 @@
+# Store and check out every text file with LF line endings, even on Windows.
+# Without this, Git for Windows (core.autocrlf=true) converts scripts to CRLF
+# and bash fails with "$'\r': command not found".
+* text=auto eol=lf
+
+# Never touch binary files.
+*.png binary
+*.jpg binary

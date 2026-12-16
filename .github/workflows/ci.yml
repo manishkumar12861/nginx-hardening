@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint all shell scripts
+        run: shellcheck --version && shellcheck setup.sh firewall/*.sh tests/*.sh
+
+  nginx-config:
+    name: nginx -t
+    runs-on: ubuntu-24.04
+    # Same OS and packages as setup.sh, so the headers-more module and
+    # Ubuntu's nginx.conf (which our snippets must not clash with) are real.
+    container: ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nginx and the headers-more module
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            nginx libnginx-mod-http-headers-more-filter openssl
+
+      - name: Install the hardened config
+        run: |
+          install -m 644 nginx/snippets/*.conf /etc/nginx/snippets/
+          install -m 644 nginx/hardened.conf /etc/nginx/sites-available/app
+          ln -sfn /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app
+          rm -f /etc/nginx/sites-enabled/default
+          # nginx -t loads the certificate, so a throwaway one is needed.
+          openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
+            -keyout /etc/ssl/private/selfsigned.key \
+            -out /etc/ssl/certs/selfsigned.crt -subj "/CN=ci"
+
+      - name: Validate
+        run: nginx -t

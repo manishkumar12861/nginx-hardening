@@ -162,6 +162,13 @@ configure_nginx() {
     # The stock site is also a default_server on :80 and would clash.
     rm -f /etc/nginx/sites-enabled/default
 
+    # Left to nginx, blocked.log is created root-owned and world-readable.
+    # Match access.log (www-data:adm 0640), which is also what Ubuntu's
+    # logrotate rule for /var/log/nginx/*.log recreates it with.
+    touch /var/log/nginx/blocked.log
+    chown www-data:adm /var/log/nginx/blocked.log
+    chmod 640 /var/log/nginx/blocked.log
+
     nginx -t
     systemctl enable --quiet nginx
     if systemctl is-active --quiet nginx; then

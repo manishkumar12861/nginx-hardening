@@ -44,3 +44,28 @@ jobs:
 
       - name: Validate
         run: nginx -t
+
+  end-to-end:
+    name: setup.sh + security checks
+    # A fresh Ubuntu 24.04 VM with systemd: run exactly what the README
+    # tells a reviewer to run, then every check. Proves the repo works
+    # from a clean machine, not just on mine.
+    needs: [shellcheck, nginx-config]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up
+        run: sudo ./setup.sh
+
+      - name: Run it twice (must be idempotent)
+        run: sudo ./setup.sh
+
+      - name: Security checks
+        run: sudo ./tests/security-check.sh
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          sudo journalctl -u service-a -u service-b -u service-c -u nginx -u fail2ban --no-pager | tail -100
+          sudo tail -50 /var/log/nginx/error.log

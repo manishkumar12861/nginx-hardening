@@ -236,12 +236,10 @@ Automated checks: **68 passed, 0 failed, 0 skipped** ([tests/final-check.txt](te
 
 Port 8002 from another machine, before hardening:
 
-<!-- SCREENSHOT: add tests/screenshots/before-port-8002.png -->
 ![Port 8002 reachable before hardening](tests/screenshots/before-port-8002.png)
 
 Port 8002 from another machine, after hardening:
 
-<!-- SCREENSHOT: add tests/screenshots/after-port-8002.png -->
 ![Port 8002 blocked after hardening](tests/screenshots/after-port-8002.png)
 
 ## How to verify

@@ -91,9 +91,10 @@ PASS  [413] 2 MB request body rejected
 
 == Checks that need root ==
 PASS  blocked request written to /var/log/nginx/blocked.log
+PASS  fail2ban jail nginx-blocked active and its filter matches blocked.log
 PASS  [502] backend down shows the custom 50x page
 
 == Rate limiting on the APIs ==
-PASS  17 of 50 rapid requests got 429
+PASS  18 of 50 rapid requests got 429
 
-Result: 68 passed, 0 failed, 0 skipped
+Result: 69 passed, 0 failed, 0 skipped

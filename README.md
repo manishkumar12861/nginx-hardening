@@ -13,7 +13,7 @@ hardened ([`nginx/hardened.conf`](nginx/hardened.conf)) so that:
 - Ports 8002-8004 are not reachable from the network.
 
 Everything is installed by one idempotent script and verified by
-[`tests/security-check.sh`](tests/security-check.sh) (68 checks).
+[`tests/security-check.sh`](tests/security-check.sh) (69 checks).
 
 > Built with the help of an AI assistant (Claude), with the hiring team's
 > permission. I reviewed, ran and can explain every line.
@@ -104,12 +104,13 @@ nginx/hardened.conf               final config; every change marked "CHANGED:" w
 nginx/snippets/                   block-sensitive.conf, tls.conf, proxy-common.conf
 nginx/CHANGES.diff                diff -u original.conf hardened.conf
 firewall/ufw-rules.sh             host firewall
+fail2ban/                         jail + filter: ban IPs that keep hitting blocked paths
 setup.sh                          one-command, idempotent setup
-tests/security-check.sh           68 automated checks, non-zero exit on failure
+tests/security-check.sh           69 automated checks, non-zero exit on failure
 tests/capture-evidence.sh         produces before.txt / after.txt
 tests/before.txt, after.txt       real output, original vs hardened
 tests/final-check.txt             real output of security-check.sh
-.github/workflows/ci.yml          shellcheck + nginx -t in an Ubuntu 24.04 container
+.github/workflows/ci.yml          shellcheck, nginx -t, and setup.sh + all checks on a fresh VM
 ```
 
 ## Problems found in the given config
@@ -160,12 +161,23 @@ catch-alls) removes the version. `more_clear_headers Server`
   allowing only 22 (rate-limited), 80 and 443, plus an explicit
   `deny 8002:8004/tcp` so the intent shows in `ufw status`.
 
+### Banning repeat offenders (fail2ban)
+Every line in `blocked.log` is a blocked probe, so the
+[filter](fail2ban/filter.d/nginx-blocked.conf) only extracts the client IP.
+The [jail](fail2ban/jail.d/nginx-blocked.local) bans an IP after 5 probes in
+10 minutes for 1 hour, as a ufw rule. `ignoreself` stops the server from
+banning itself (the test script runs on it).
+
+Tested from the Windows host: 6 requests for `/.env` (all 404), then a
+normal request to `/` timed out, and `ufw status` showed
+`REJECT 172.24.176.1 # by Fail2Ban after 5 attempts against nginx-blocked`.
+
 ### Bonus items
 HTTPS with a self-signed certificate (Mozilla "intermediate" TLS settings
 with a session cache), HTTP → HTTPS redirect, security headers, rate
 limiting (429), body and timeout limits, 444 for unknown hosts, blocked-
-request log, a custom 5xx page, sandboxed systemd units, the automated
-check script, and CI.
+request log with fail2ban, a custom 5xx page, sandboxed systemd units, the
+automated check script, and CI that runs the full setup on a fresh VM.
 
 ## Design decisions
 
@@ -230,7 +242,7 @@ both produced by [tests/capture-evidence.sh](tests/capture-evidence.sh).
 | `curl -i http://<ip>:8002/health` from the Windows host | **200** | timed out (dropped by ufw) |
 | `curl -kI https://<ip>/` | no response (no HTTPS) | 200 with HSTS, CSP, X-Frame-Options, ... |
 
-Automated checks: **68 passed, 0 failed, 0 skipped** ([tests/final-check.txt](tests/final-check.txt)).
+Automated checks: **69 passed, 0 failed, 0 skipped** ([tests/final-check.txt](tests/final-check.txt)).
 
 ### Screenshots
 
@@ -245,20 +257,25 @@ Port 8002 from another machine, after hardening:
 ## How to verify
 
 ```bash
-sudo ./tests/security-check.sh               # all 68 checks, against this host's IP
+sudo ./tests/security-check.sh               # all 69 checks, against this host's IP
 ./tests/security-check.sh 192.0.2.10         # as a normal user: root-only checks are SKIP
 sudo nginx -t                                # config syntax
 systemd-analyze security service-a           # sandbox score
 sudo ufw status verbose                      # firewall
 ss -ltn | grep -E ':800[234]'                # services listen on 127.0.0.1 only
 sudo tail -f /var/log/nginx/blocked.log      # blocked attempts
+sudo fail2ban-client status nginx-blocked    # banned IPs
 ```
 
 From **another machine**, `curl -m 5 http://<server-ip>:8002/` must time out.
 
 Run as root, the script also stops `service-c` for a moment to check the
-custom 502 page, and checks that blocked requests reach `blocked.log`. The
+custom 502 page, checks that blocked requests reach `blocked.log`, and that
+the fail2ban jail is running and its filter matches those lines. The
 rate-limit check runs last so its 429s don't affect the other checks.
+
+CI runs the same thing on every push: `setup.sh` twice (idempotency) and
+then all checks, on a fresh Ubuntu 24.04 VM.
 
 ## Limitations
 
@@ -282,12 +299,16 @@ rate-limit check runs last so its 429s don't affect the other checks.
 - **WSL2 specifics.** The WSL2 IP changes on restart. From inside the VM,
   the port check only proves layer 1 (ufw does not filter local traffic);
   layer 2 is shown by the test from the Windows host.
+- **fail2ban bans by IP.** Users behind one shared NAT address can be
+  banned together for an hour if one of them probes. Behind a load balancer
+  or CDN the real client IP would first have to be restored (`real_ip`).
 - **CSP** is `default-src 'self'`. A real React build with inline scripts or
   a CDN would need it extended.
 
 ## Future work
 
-- **fail2ban** reading `blocked.log` to ban IPs that probe for secrets.
+- **Ansible role** instead of `setup.sh`, to apply the same setup to many
+  servers declaratively.
 - **Let's Encrypt** with automatic renewal, then HSTS `preload`.
 - **Docker Compose** with an internal network for the backends (no
   published ports) as an alternative to host binding + ufw.

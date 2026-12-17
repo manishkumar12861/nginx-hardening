@@ -183,14 +183,25 @@ fi
 section "Checks that need root"
 if (( EUID != 0 )); then
     skip "blocked.log entry (run with sudo)"
+    skip "fail2ban jail (run with sudo)"
     skip "custom 5xx page (run with sudo)"
 else
     marker="/.probe-$$-$RANDOM"
     req -o /dev/null "$HTTPS$marker"
-    if grep -qF "$marker" /var/log/nginx/blocked.log; then
+    line=$(grep -F "$marker" /var/log/nginx/blocked.log)
+    if [[ -n $line ]]; then
         pass "blocked request written to /var/log/nginx/blocked.log"
     else
         fail "blocked request not found in /var/log/nginx/blocked.log"
+    fi
+
+    # The jail must be running, and its filter must match a real blocked.log
+    # line, otherwise fail2ban would silently never ban anyone.
+    if fail2ban-client status nginx-blocked &>/dev/null \
+       && fail2ban-regex "$line" /etc/fail2ban/filter.d/nginx-blocked.conf | grep -q '1 matched'; then
+        pass "fail2ban jail nginx-blocked active and its filter matches blocked.log"
+    else
+        fail "fail2ban jail nginx-blocked not active or filter does not match"
     fi
 
     # Make sure service-c comes back even if the script is interrupted.

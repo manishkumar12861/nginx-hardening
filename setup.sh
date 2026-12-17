@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Sets up the whole demo on Ubuntu 22.04/24.04: three backend services,
-# the frontend, fake sensitive files, the hardened Nginx config and ufw.
+# the frontend, fake sensitive files, the hardened Nginx config, ufw and
+# fail2ban.
 #
 # Usage: sudo ./setup.sh
 #
@@ -21,7 +22,7 @@ DOMAIN=portal.example.com
 SERVICES=(service-a:8002 service-b:8003 service-c:8004)
 
 PACKAGES=(nginx libnginx-mod-http-headers-more-filter python3-flask gunicorn
-          curl ufw openssl)
+          curl ufw openssl fail2ban)
 
 log()  { printf '\n==> %s\n' "$*"; }
 info() { printf '    %s\n' "$*"; }
@@ -183,6 +184,22 @@ configure_firewall() {
     bash "$REPO/firewall/ufw-rules.sh"
 }
 
+configure_fail2ban() {
+    log "Configuring fail2ban (bans IPs that keep hitting blocked paths)"
+    install -m 644 "$REPO/fail2ban/filter.d/nginx-blocked.conf" /etc/fail2ban/filter.d/
+    install -m 644 "$REPO/fail2ban/jail.d/nginx-blocked.local" /etc/fail2ban/jail.d/
+    systemctl enable --quiet fail2ban
+    # restart (not reload): also starts it if it is not running yet
+    systemctl restart fail2ban
+    local i
+    for i in {1..20}; do
+        fail2ban-client status nginx-blocked &>/dev/null && break
+        (( i == 20 )) && die "fail2ban jail did not start - see: journalctl -u fail2ban"
+        sleep 0.5
+    done
+    info "jail nginx-blocked active"
+}
+
 main() {
     preflight
     install_packages
@@ -194,6 +211,7 @@ main() {
     create_certificate
     configure_nginx
     configure_firewall
+    configure_fail2ban
 
     log "Setup complete"
     info "Run the checks:  sudo ./tests/security-check.sh"
